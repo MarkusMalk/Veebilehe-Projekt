@@ -1,4 +1,3 @@
-
 #!/home/markusmalk/.venv/bin/python3
 
 import sqlite3

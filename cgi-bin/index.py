@@ -10,7 +10,7 @@ print("""
 <head>
     <meta charset="UTF-8">
     <title>Retseptid</title>
-    <link rel="stylesheet" href=/~markusmalk/static/css/style.css">
+    <link rel="stylesheet" href="/~markusmalk/static/css/style.css">
 </head>
 
 <body>

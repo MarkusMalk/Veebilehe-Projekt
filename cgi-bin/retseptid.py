@@ -1,11 +1,14 @@
 #!/home/markusmalk/.venv/bin/python3
 
+# Impordime vajalikud moodulid andmebaasiga töötamiseks,
 import sqlite3
 import html
 from urllib.parse import parse_qs
 import os
 
 
+# Määrame andmebaasi asukoha vastavalt sellele,
+# kas programmi käivitatakse Windowsi arvutis või serveris.
 if os.name == "nt":
     SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
     DB_PATH = os.path.join(SCRIPT_DIR, "..", "instance", "retseptid.db")
@@ -13,19 +16,23 @@ else:
     DB_PATH = os.path.expanduser("~/public_html/instance/retseptid.db")
 
 
+# Loeme veebiaadressilt kasutaja sisestatud otsinguteksti
+# ja valitud dieedid, mida kasutatakse retseptide filtreerimiseks.
 params = parse_qs(os.environ.get("QUERY_STRING", ""))
 otsi = params.get("otsi", [""])[0]
 valitud_dieedid = params.get("dieet", [])
 
+# Määrame veebilehe HTML-i kodeeringu.
 print("Content-Type: text/html; charset=utf-8\n")
 
 
-
 try:
+    # Loome ühenduse SQLite'i andmebaasiga.
+    # row_factory võimaldab päringute tulemusi kasutada veergude nimede järgi.
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
 
-    # Retseptide päring
+    # Koostame SQL-päringu retseptide otsimiseks nime järgi.
     sql = """
         SELECT r.id, r.nimi, r.pilt
         FROM retseptid r
@@ -34,6 +41,8 @@ try:
 
     andmed = [f"%{otsi}%"]
 
+    # Kui kasutaja on valinud dieedid, lisame päringule vastava filtri.
+    # Retsepti näidatakse ainult siis, kui see vastab kõigile valitud dieetidele.
     if valitud_dieedid:
         kohad = ",".join("?" for _ in valitud_dieedid)
 
@@ -50,11 +59,12 @@ try:
         andmed.extend(valitud_dieedid)
         andmed.append(len(valitud_dieedid))
 
+    # Järjestame leitud retseptid nime järgi ja käivitame päringu.
     sql += " ORDER BY r.nimi"
-
     retseptid = conn.execute(sql, andmed).fetchall()
 
-    # Dieetide päring
+    # Loeme andmebaasist kõik dieedid,
+    # mida kuvatakse veebilehel filtreerimisvõimalustena.
     dieedid = conn.execute("""
         SELECT id, nimi
         FROM dieedid
@@ -62,10 +72,12 @@ try:
     """).fetchall()
 
 except Exception as e:
+    # Andmebaasiga seotud vea korral kuvame veateate.
     print(f"<pre>VIGA: {html.escape(str(e))}</pre>")
     raise
 
 
+# Loome HTML-dokumendi alguse ja lisame veebilehele CSS- ning JavaScripti failid.
 print("""
 <!DOCTYPE html>
 <html lang="et">
@@ -77,11 +89,13 @@ print("""
     <script src="/~markusmalk/static/js/script.js" defer></script>
 </head>
 
-
 <body>
 <h1 class="bordered">Retseptid</h1>
 """)
 
+
+# Loome otsinguvormi, kus kasutaja saab sisestada retsepti nime
+# ja avada dieetide valimiseks filtri.
 print(f"""
 <form action="/~markusmalk/cgi-bin/retseptid.py" method="GET">
 
@@ -92,10 +106,12 @@ print(f"""
     <br><br>
 
     <button type="button" class="collapsible">Filter</button>
-
     <div class="content">
 """)
 
+
+# Kuvame kõik andmebaasis olevad dieedid märkeruutudena.
+# Varem valitud dieedid jäävad uue otsingu tegemisel märgituks.
 for dieet in dieedid:
     nimi = html.escape(dieet["nimi"])
     dieet_id = str(dieet["id"])
@@ -109,6 +125,8 @@ for dieet in dieedid:
         </label>
     """)
 
+
+# Sulgeme otsinguvormi ja loome ala, kuhu kuvatakse retseptid.
 print("""
     </div>
 
@@ -118,6 +136,9 @@ print("""
 <div class="retseptide-grid">
 """)
 
+
+# Käime leitud retseptid ükshaaval läbi ja kuvame igaühe eraldi kaardina.
+# Retsepti pildile vajutades saab kasutaja liikuda vastava retsepti lehele.
 for retsept in retseptid:
     retsepti_id = retsept["id"]
     nimi = html.escape(retsept["nimi"])
@@ -136,9 +157,13 @@ for retsept in retseptid:
     </article>
     """)
 
-if not retseptid:
-    print("<p>Andmebaasis pole veel retsepte.</p>")
 
+# Kui otsingule ei vasta ükski retsept, kuvame kasutajale vastava teate.
+if not retseptid:
+    print("<p>Andmebaasis pole veel vastavaid retsepte.</p>")
+
+
+# Lõpetame HTML-dokumendi ja sulgeme andmebaasiühenduse.
 print("""
 </div>
 </body>

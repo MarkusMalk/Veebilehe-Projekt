@@ -277,5 +277,7 @@ h1, p {
 
 .tagasi-nupp {
     display: inline-block;
-    margin-bottom: 24px;
+    padding: 7px 15px;
+    margin-bottom: 18px;
+    font-size: 13px;
 }

@@ -164,7 +164,7 @@ print(f"""<!DOCTYPE html>
     <main class="retsepti-vaade">
 
     <!-- Nupp, millega saab tagasi retseptide nimekirja. -->
-    <a href="/~markusmalk/cgi-bin/retseptid.py" class="tagasi-nupp">
+    <a href="/~markusmalk/cgi-bin/retseptid.py" class="btn tagasi-nupp">
         ← Tagasi retseptide juurde
     </a>
 

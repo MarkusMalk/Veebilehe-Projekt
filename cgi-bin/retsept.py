@@ -162,7 +162,13 @@ print(f"""<!DOCTYPE html>
 </head>
 <body>
     <main class="retsepti-vaade">
-        <h1>{nimi}</h1>
+
+    <!-- Nupp, millega saab tagasi retseptide nimekirja. -->
+    <a href="/~markusmalk/cgi-bin/retseptid.py" class="tagasi-nupp">
+        ← Tagasi retseptide juurde
+    </a>
+
+    <h1>{nimi}</h1>
 """)
 
 if not retsept:

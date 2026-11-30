@@ -274,3 +274,35 @@ h1, p {
         columns: 1;
     }
 }
+
+/* Retseptide nimekirja tagasi viimise nupp. */
+.tagasi-nupp {
+    display: inline-block;
+    margin-bottom: 24px;
+    padding: 10px 22px;
+    background: linear-gradient(135deg, #e7c27d 0%, #c8964e 100%);
+    color: #1c1317;
+    font-family: inherit;
+    border: 1px solid rgba(255, 236, 194, 0.7);
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(214, 164, 84, 0.28);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+/* Hiirega nupu peale liikudes muutub see heledamaks. */
+.tagasi-nupp:hover {
+    filter: brightness(1.07);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(214, 164, 84, 0.42);
+}
+
+/* Nupule vajutamisel liigub see veidi allapoole. */
+.tagasi-nupp:active {
+    transform: translateY(1px);
+    box-shadow: 0 4px 12px rgba(214, 164, 84, 0.25);
+}
